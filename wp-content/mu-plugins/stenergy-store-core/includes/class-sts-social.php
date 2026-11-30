@@ -20,11 +20,15 @@ class STS_Social {
 		'facebook'  => 'Facebook',
 	);
 
-	/** Enlaces cortos para las biografías de las redes: /tiktok → portada con UTM de TikTok. */
+	/**
+	 * Enlaces cortos: ruta => array( utm_source, utm_campaign ).
+	 * /tiktok va en el "Sitio web" del perfil; /tiktok1 en la descripción del video 1 (así GA4 separa perfil y video).
+	 */
 	const SHORT_LINKS = array(
-		'tiktok'    => 'tiktok',
-		'instagram' => 'instagram',
-		'facebook'  => 'facebook',
+		'tiktok'    => array( 'tiktok', 'perfil' ),
+		'tiktok1'   => array( 'tiktok', 'video_1' ),
+		'instagram' => array( 'instagram', 'perfil' ),
+		'facebook'  => array( 'facebook', 'perfil' ),
 	);
 
 	public static function init() {
@@ -49,7 +53,8 @@ class STS_Social {
 		if ( ! isset( self::SHORT_LINKS[ $path ] ) ) {
 			return;
 		}
-		wp_safe_redirect( self::utm( home_url( '/' ), self::SHORT_LINKS[ $path ], 'perfil' ), 302 );
+		list( $source, $campaign ) = self::SHORT_LINKS[ $path ];
+		wp_safe_redirect( self::utm( home_url( '/' ), $source, $campaign ), 302 );
 		exit;
 	}
 

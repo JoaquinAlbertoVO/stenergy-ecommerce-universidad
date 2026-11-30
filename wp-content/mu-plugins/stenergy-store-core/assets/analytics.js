@@ -26,6 +26,21 @@ jQuery(function ($) {
 	// 1) Eventos que el servidor dejó listos para esta página (view_item, view_cart, purchase...).
 	$.each(ga.events || [], function (i, ev) { send(ev[0], ev[1]); });
 
+	// social_visit: la visita llegó desde una red social (enlace con utm_medium=social, por ejemplo /tiktok o /tiktok1).
+	// Además, tiktok_visit para contar aparte las de TikTok. campaign dice si vino del perfil o de un video.
+	(function () {
+		var q = new URLSearchParams(window.location.search);
+		var source = q.get('utm_source');
+		if (!source || q.get('utm_medium') !== 'social') {
+			return;
+		}
+		var params = { social_network: source, campaign: q.get('utm_campaign') || '(sin campaña)' };
+		send('social_visit', params);
+		if (source === 'tiktok') {
+			send('tiktok_visit', params);
+		}
+	})();
+
 	// 2) select_item: clic en un producto de un listado.
 	$(document.body).on('click', 'ul.products li.product a:not(.add_to_cart_button):not(.added_to_cart)', function () {
 		var id = productIdFrom($(this).closest('li.product'));

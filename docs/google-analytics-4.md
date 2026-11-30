@@ -36,6 +36,8 @@ Opciones de esa pantalla:
 | `whatsapp_click` | Clic en un enlace de WhatsApp, con `link_location`: encabezado, pie, contenido o chatbot (evento propio) | navegador |
 | `social_click` | Clic hacia el perfil de TikTok, Instagram o Facebook, con `social_network` y `link_location` (evento propio) | navegador |
 | `share` | Producto compartido (evento recomendado de GA4) con `method` (whatsapp, facebook, copiar_enlace, menu_compartir) e `item_id` | navegador |
+| `social_visit` · `tiktok_visit` | La visita llegó por un enlace de red social (`utm_medium=social`), con `social_network` y `campaign` (`perfil` = enlace del perfil `/tiktok`, `video_1` = enlace del video `/tiktok1`). `tiktok_visit` solo para TikTok | navegador |
+| `tiktok_embed_open` | El visitante abre el video de TikTok en la portada | navegador |
 
 Visitas que llegan desde TikTok y otras redes: ver *Medir las visitas que llegan desde TikTok* en [`despliegue.md`](despliegue.md).
 
