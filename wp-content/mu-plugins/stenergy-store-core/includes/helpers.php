@@ -20,7 +20,7 @@ function sts_contact_defaults() {
 		'instagram'      => '',
 		'facebook'       => '',
 		// Video de TikTok para la portada (URL https://www.tiktok.com/@usuario/video/123...). Vacío = se muestra el perfil.
-		'tiktok_video'   => '',
+		'tiktok_video'   => 'https://www.tiktok.com/@st.store83/video/7713964104901315847',
 	);
 }
 
@@ -28,7 +28,7 @@ function sts_contact( $key = null ) {
 	$defaults = sts_contact_defaults();
 	$data     = wp_parse_args( (array) get_option( 'sts_contact', array() ), $defaults );
 	// Si una red se dejó vacía en el panel, se usa la cuenta oficial definida arriba.
-	foreach ( array( 'tiktok', 'instagram', 'facebook' ) as $net ) {
+	foreach ( array( 'tiktok', 'instagram', 'facebook', 'tiktok_video' ) as $net ) {
 		if ( '' === trim( (string) $data[ $net ] ) ) {
 			$data[ $net ] = $defaults[ $net ];
 		}
