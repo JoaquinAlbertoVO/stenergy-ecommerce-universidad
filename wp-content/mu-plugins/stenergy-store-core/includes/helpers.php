@@ -16,14 +16,21 @@ function sts_contact_defaults() {
 		'address'        => 'Av. Ejemplo 123, Lima, Perú (dirección referencial)',
 		'hours'          => 'Lunes a viernes 8:00 a 18:00 · Sábados 9:00 a 13:00',
 		// Redes sociales (URL completa del perfil). Vacío = no se muestra.
-		'tiktok'         => '',
+		'tiktok'         => 'https://www.tiktok.com/@st.store83',
 		'instagram'      => '',
 		'facebook'       => '',
 	);
 }
 
 function sts_contact( $key = null ) {
-	$data = wp_parse_args( (array) get_option( 'sts_contact', array() ), sts_contact_defaults() );
+	$defaults = sts_contact_defaults();
+	$data     = wp_parse_args( (array) get_option( 'sts_contact', array() ), $defaults );
+	// Si una red se dejó vacía en el panel, se usa la cuenta oficial definida arriba.
+	foreach ( array( 'tiktok', 'instagram', 'facebook' ) as $net ) {
+		if ( '' === trim( (string) $data[ $net ] ) ) {
+			$data[ $net ] = $defaults[ $net ];
+		}
+	}
 	if ( null === $key ) {
 		return $data;
 	}
