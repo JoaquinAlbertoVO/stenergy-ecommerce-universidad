@@ -107,6 +107,8 @@ $low = function_exists( 'sts_low_stock_ids' ) ? sts_low_stock_ids( 4, 10 ) : arr
 		</div>
 	</section>
 
+	<?php echo class_exists( 'STS_Social' ) ? STS_Social::tiktok_section() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado en tiktok_section(). ?>
+
 	<section class="sts-cta">
 		<div class="sts-container sts-cta__in">
 			<div>

@@ -19,6 +19,8 @@ function sts_contact_defaults() {
 		'tiktok'         => 'https://www.tiktok.com/@st.store83',
 		'instagram'      => '',
 		'facebook'       => '',
+		// Video de TikTok para la portada (URL https://www.tiktok.com/@usuario/video/123...). Vacío = se muestra el perfil.
+		'tiktok_video'   => '',
 	);
 }
 

@@ -20,11 +20,81 @@ class STS_Social {
 		'facebook'  => 'Facebook',
 	);
 
+	/** Enlaces cortos para las biografías de las redes: /tiktok → portada con UTM de TikTok. */
+	const SHORT_LINKS = array(
+		'tiktok'    => 'tiktok',
+		'instagram' => 'instagram',
+		'facebook'  => 'facebook',
+	);
+
 	public static function init() {
+		add_action( 'init', array( __CLASS__, 'short_link' ), 1 );
 		add_action( 'wp_body_open', array( __CLASS__, 'demo_bar' ), 1 );
 		add_action( 'woocommerce_share', array( __CLASS__, 'share_buttons' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_shortcode( 'sts_redes', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'sts_tiktok', array( __CLASS__, 'tiktok_section' ) );
+	}
+
+	/**
+	 * ststore.mrmendz.com.pe/tiktok (corto, para la biografía) redirige a la portada con
+	 * ?utm_source=tiktok&utm_medium=social&utm_campaign=perfil, así GA4 sabe que la visita vino de TikTok.
+	 */
+	public static function short_link() {
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? strtolower( trim( (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ), '/' ) ) : ''; // phpcs:ignore
+		$base = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+		if ( $base && 0 === strpos( $path, $base . '/' ) ) {
+			$path = substr( $path, strlen( $base ) + 1 );
+		}
+		if ( ! isset( self::SHORT_LINKS[ $path ] ) ) {
+			return;
+		}
+		wp_safe_redirect( self::utm( home_url( '/' ), self::SHORT_LINKS[ $path ], 'perfil' ), 302 );
+		exit;
+	}
+
+	/** Usuario de TikTok (sin @) a partir de la URL del perfil. */
+	public static function tiktok_handle() {
+		$url = (string) sts_contact( 'tiktok' );
+		return preg_match( '~tiktok\.com/@([A-Za-z0-9._]+)~', $url, $m ) ? $m[1] : '';
+	}
+
+	/**
+	 * Sección "Síguenos en TikTok" de la portada. El reproductor de TikTok se carga solo cuando el visitante
+	 * hace clic (antes no se conecta nada con TikTok ni se guardan sus cookies). Ver assets/tiktok.js.
+	 */
+	public static function tiktok_section() {
+		$handle = self::tiktok_handle();
+		if ( ! $handle ) {
+			return '';
+		}
+		$profile  = 'https://www.tiktok.com/@' . $handle;
+		$video    = (string) sts_contact( 'tiktok_video' );
+		$video_id = preg_match( '~tiktok\.com/@[A-Za-z0-9._]+/video/(\d+)~', $video, $m ) ? $m[1] : '';
+		$label    = $video_id ? 'Ver el video aquí' : 'Ver nuestros videos aquí';
+		ob_start();
+		?>
+<section class="sts-section sts-tiktok" aria-labelledby="sts-tiktok-title">
+	<div class="sts-container sts-tiktok__in">
+		<div class="sts-tiktok__text">
+			<p class="sts-tiktok__kicker">Síguenos en TikTok</p>
+			<h2 class="sts-title" id="sts-tiktok-title">Mira los equipos en acción</h2>
+			<p>Demostraciones, consejos de seguridad eléctrica y novedades del catálogo en nuestro perfil
+				<a href="<?php echo esc_url( $profile ); ?>" target="_blank" rel="noopener" data-sts-social="tiktok" data-sts-where="portada">@<?php echo esc_html( $handle ); ?></a>.</p>
+			<p><a class="button sts-btn--accent" href="<?php echo esc_url( $profile ); ?>" target="_blank" rel="noopener" data-sts-social="tiktok" data-sts-where="portada_boton">Seguir en TikTok</a></p>
+		</div>
+		<div class="sts-tiktok__embed" data-tiktok-handle="<?php echo esc_attr( $handle ); ?>" data-tiktok-url="<?php echo esc_url( $video_id ? $video : $profile ); ?>" data-tiktok-video="<?php echo esc_attr( $video_id ); ?>">
+			<div class="sts-tiktok__placeholder">
+				<?php echo self::icon( 'tiktok' ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG fijo. ?>
+				<p><strong>@<?php echo esc_html( $handle ); ?></strong></p>
+				<button type="button" class="button sts-tiktok__load"><?php echo esc_html( $label ); ?></button>
+				<p class="sts-tiktok__note">Al cargar los videos, TikTok puede guardar cookies en tu navegador.</p>
+			</div>
+		</div>
+	</div>
+</section>
+		<?php
+		return ob_get_clean();
 	}
 
 	/** Redes con URL configurada: array( 'tiktok' => array( 'label' => 'TikTok', 'url' => '...' ) ). */
@@ -129,6 +199,9 @@ class STS_Social {
 		wp_enqueue_style( 'sts-social', STS_CORE_URL . '/assets/social.css', array(), STS_CORE_VERSION . '.' . filemtime( STS_CORE_DIR . '/assets/social.css' ) );
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			wp_enqueue_script( 'sts-share', STS_CORE_URL . '/assets/share.js', array(), STS_CORE_VERSION . '.' . filemtime( STS_CORE_DIR . '/assets/share.js' ), true );
+		}
+		if ( is_front_page() ) {
+			wp_enqueue_script( 'sts-tiktok', STS_CORE_URL . '/assets/tiktok.js', array(), STS_CORE_VERSION . '.' . filemtime( STS_CORE_DIR . '/assets/tiktok.js' ), true );
 		}
 	}
 }
