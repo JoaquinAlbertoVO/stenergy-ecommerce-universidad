@@ -37,12 +37,17 @@ El `wp-config.php` del hosting lo crea el instalador y no se sobrescribe con los
 
 ## Medir las visitas que llegan desde TikTok
 
+Cuenta oficial: **[@st.store83](https://www.tiktok.com/@st.store83)**. Está fijada en `sts_contact_defaults()`
+(`includes/helpers.php`); se puede cambiar en *ST Store* → *Ajustes de contacto*.
+
 Poner en la biografía de TikTok (y en cada video) enlaces con parámetros UTM, por ejemplo:
 
 ```
-https://ststore.<dominio>/?utm_source=tiktok&utm_medium=social&utm_campaign=perfil
-https://ststore.<dominio>/producto/<producto>/?utm_source=tiktok&utm_medium=social&utm_campaign=video_<tema>
+https://ststore.mrmendz.com.pe/?utm_source=tiktok&utm_medium=social&utm_campaign=perfil
+https://ststore.mrmendz.com.pe/producto/<producto>/?utm_source=tiktok&utm_medium=social&utm_campaign=video_<tema>
 ```
+
+En GA4 el evento `social_click` (con `social_network = tiktok`) cuenta las visitas de la tienda que van al perfil.
 
 En GA4: *Informes* → *Adquisición* → *Adquisición de tráfico* → dimensión *Fuente / medio de la sesión* → `tiktok / social`.
 Los botones *Compartir* de cada producto ya agregan sus propios UTM (`whatsapp`, `facebook`, `enlace_copiado`).
